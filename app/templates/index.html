@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }} - Unifolio</title>
+</head>
+<body>
+    <h1>Unifolio Dashboard</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <p>Bienvenido al sistema de control de inversiones.</p>
+    <p>
+        <a href="{{ url_for('auth.login') }}">Iniciar Sesión</a> | 
+        <a href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
+    </p>
+    
+</body>
+</html>
