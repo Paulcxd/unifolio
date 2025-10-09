@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva Cuenta{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Crear Nueva Cuenta</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Nombre de la Cuenta *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   required maxlength="100" placeholder="Ej: Cuenta de Ahorros">
+                            <small class="form-text text-muted">Nombre identificador de la cuenta</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="3" placeholder="Describe el propósito de esta cuenta"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="initial_balance" class="form-label">Balance Inicial</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="initial_balance" 
+                                       name="initial_balance" value="0.00" step="0.01" min="0">
+                            </div>
+                            <small class="form-text text-muted">Monto con el que inicia esta cuenta</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('accounts.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Crear Cuenta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

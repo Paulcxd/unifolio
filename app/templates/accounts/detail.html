@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ account.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-wallet me-2"></i>{{ account.name }}</h2>
+        <div>
+            <a href="{{ url_for('accounts.edit', account_id=account.id) }}" class="btn btn-warning">
+                <i class="fas fa-edit me-2"></i>Editar
+            </a>
+            <a href="{{ url_for('accounts.index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Información de la cuenta -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Balance Inicial</h6>
+                    <h3 class="text-secondary">${{ "%.2f"|format(account.initial_balance) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Balance Actual</h6>
+                    <h3 class="text-primary">${{ "%.2f"|format(account.get_current_balance()) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Fecha de Creación</h6>
+                    <h5>{{ account.created_at.strftime('%d/%m/%Y') }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if account.description %}
+    <div class="alert alert-info">
+        <strong>Descripción:</strong> {{ account.description }}
+    </div>
+    {% endif %}
+
+    <!-- Últimas transacciones -->
+    <div class="card shadow">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Últimas Transacciones</h5>
+        </div>
+        <div class="card-body">
+            {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ transaction.description or '-' }}</td>
+                            <td>
+                                {% if transaction.category %}
+                                <span class="badge bg-secondary">{{ transaction.category }}</span>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaction.is_income %}
+                                <span class="badge bg-success">Ingreso</span>
+                                {% else %}
+                                <span class="badge bg-danger">Egreso</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <span class="{% if transaction.is_income %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                    {{ '+' if transaction.is_income else '-' }}${{ "%.2f"|format(transaction.amount) }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('transactions.index') }}" class="btn btn-outline-primary">
+                    Ver todas las transacciones
+                </a>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p>No hay transacciones registradas para esta cuenta</p>
+                <a href="{{ url_for('transactions.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Crear Transacción
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Botón eliminar -->
+    <div class="mt-4">
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+            <i class="fas fa-trash me-2"></i>Eliminar Cuenta
+        </button>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar la cuenta <strong>{{ account.name }}</strong>?</p>
+                <p class="text-danger"><strong>Advertencia:</strong> Esto también eliminará todas las transacciones asociadas.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="post" action="{{ url_for('accounts.delete', account_id=account.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

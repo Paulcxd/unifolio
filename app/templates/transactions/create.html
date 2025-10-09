@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva Transacción{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Registrar Transacción</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="account_id" class="form-label">Cuenta *</label>
+                            <select class="form-select" id="account_id" name="account_id" required>
+                                <option value="">Selecciona una cuenta</option>
+                                {% for account in accounts %}
+                                <option value="{{ account.id }}">
+                                    {{ account.name }} - Balance: ${{ "%.2f"|format(account.get_current_balance()) }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de Transacción *</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="is_income" id="income" value="true" checked>
+                                <label class="btn btn-outline-success" for="income">
+                                    <i class="fas fa-arrow-up me-2"></i>Ingreso
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="is_income" id="expense" value="false">
+                                <label class="btn btn-outline-danger" for="expense">
+                                    <i class="fas fa-arrow-down me-2"></i>Egreso
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Monto *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="amount" name="amount" 
+                                       required step="0.01" min="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Categoría</label>
+                            <input type="text" class="form-control" id="category" name="category" 
+                                   list="categoryOptions" placeholder="Ej: Salario, Alimentación, Transporte">
+                            <datalist id="categoryOptions">
+                                <option value="Salario">
+                                <option value="Alimentación">
+                                <option value="Transporte">
+                                <option value="Servicios">
+                                <option value="Entretenimiento">
+                                <option value="Salud">
+                                <option value="Educación">
+                                <option value="Ahorro">
+                                <option value="Inversión">
+                                <option value="Otros">
+                            </datalist>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="3" placeholder="Describe la transacción"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date" class="form-label">Fecha</label>
+                            <input type="date" class="form-control" id="date" name="date" 
+                                   value="{{ today }}">
+                            <small class="form-text text-muted">Si no se especifica, se usará la fecha actual</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Registrar Transacción
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Establecer fecha actual por defecto
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('date');
+        if (!dateInput.value) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+    });
+</script>
+{% endblock %}

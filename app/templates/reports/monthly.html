@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte Mensual{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-calendar-alt me-2"></i>Reporte Mensual</h2>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver a Reportes
+        </a>
+    </div>
+
+    <!-- Selector de mes/año -->
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="month" class="form-label">Mes</label>
+                    <select class="form-select" id="month" name="month">
+                        {% set months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] %}
+                        {% for i in range(1, 13) %}
+                        <option value="{{ i }}" {% if i == month %}selected{% endif %}>
+                            {{ months[i-1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="year" class="form-label">Año</label>
+                    <select class="form-select" id="year" name="year">
+                        {% for y in range(year - 5, year + 2) %}
+                        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Ver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumen del mes -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm text-white bg-info">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Ingresos del Mes</h6>
+                    <h2 class="mb-0">${{ "%.2f"|format(monthly_income) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm text-white bg-danger">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Egresos del Mes</h6>
+                    <h2 class="mb-0">${{ "%.2f"|format(monthly_expenses) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            {% set monthly_balance = monthly_income - monthly_expenses %}
+            <div class="card shadow-sm text-white {% if monthly_balance >= 0 %}bg-success{% else %}bg-warning{% endif %}">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Balance del Mes</h6>
+                    <h2 class="mb-0">{{ '+' if monthly_balance >= 0 else '' }}${{ "%.2f"|format(monthly_balance) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transacciones del mes -->
+    <div class="card shadow">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Transacciones del Mes</h5>
+        </div>
+        <div class="card-body">
+            {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cuenta</th>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ transaction.account.name }}</td>
+                            <td>{{ transaction.description or '-' }}</td>
+                            <td>
+                                {% if transaction.category %}
+                                <span class="badge bg-secondary">{{ transaction.category }}</span>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaction.is_income %}
+                                <span class="badge bg-success">Ingreso</span>
+                                {% else %}
+                                <span class="badge bg-danger">Egreso</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <span class="{% if transaction.is_income %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                    {{ '+' if transaction.is_income else '-' }}${{ "%.2f"|format(transaction.amount) }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light fw-bold">
+                            <td colspan="5" class="text-end">Total:</td>
+                            <td class="text-end">
+                                <span class="{% if monthly_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ '+' if monthly_balance >= 0 else '' }}${{ "%.2f"|format(monthly_balance) }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p>No hay transacciones registradas en este mes</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
