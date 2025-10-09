@@ -1,7 +1,7 @@
 # app/auth/routes.py
 from flask import render_template, request, url_for, flash, redirect
 from app.auth import bp 
-from unifolio import db # Importar el objeto db
+from app import db # Importar el objeto db
 from app.models import User # Importar el modelo User
 
 # Ruta del formulario de Login (accesible en /auth/login)
