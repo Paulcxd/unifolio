@@ -1,20 +1,19 @@
-# app/models.py
-
 from werkzeug.security import generate_password_hash, check_password_hash
-from unifolio import db # Importamos el objeto db desde unifolio.py
+from app import db # <--- ¡Cambiado! Importamos el objeto db desde app/__init__.py
+from datetime import datetime
 
 class User(db.Model):
     # Definición del nombre de la tabla
     __tablename__ = 'users' 
 
-    # Columnas de la tabla (Basadas en tu esquema original)
+    # Columnas de la tabla
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True, nullable=False)
     email = db.Column(db.String(120), index=True, unique=True, nullable=False)
     password_hash = db.Column(db.String(128))
     totp_secret = db.Column(db.String(16))
     role = db.Column(db.String(20), default='user')
-    created_at = db.Column(db.DateTime, default=db.func.now())
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Métodos para manejo seguro de contraseñas
     def set_password(self, password):
