@@ -9,7 +9,7 @@
     <title>{% block title %}Unifolio{% endblock %} - Gestión Financiera</title>
     
     <!-- Enlace a Bootstrap CSS (CDN) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     
     <!-- Estilos personalizados (opcional, para el cuerpo) -->
     <style>
@@ -43,7 +43,7 @@
                     <!-- Enlaces de Navegación Condicionales -->
                     {% if current_user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Dashboard</a>
+                        <a class="nav-link" href="{{ url_for('index') }}">Dashboard</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#">Cuentas</a>
@@ -54,6 +54,9 @@
                     {% else %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar Sesión</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.register') }}">Registrarse</a>
                     </li>
                     {% endif %}
                 </ul>
@@ -69,8 +72,9 @@
             <div class="row">
                 <div class="col-md-8 mx-auto">
                     {% for category, message in messages %}
-                        <div class="alert alert-{{ category }}" role="alert">
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                             {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     {% endfor %}
                 </div>
@@ -85,12 +89,12 @@
     <!-- Pie de Página (Footer) -->
     <footer class="footer mt-auto py-3 bg-light border-top">
         <div class="container text-center">
-            <span class="text-muted">Unifolio &copy; {{ moment().format('YYYY') }} | Desarrollado por Paul</span>
+            <span class="text-muted">Unifolio &copy; {{ current_year }} | Desarrollado por Paul</span>
         </div>
     </footer>
 
     <!-- Bootstrap Bundle con Popper (CDN) - Necesario para la barra de navegación responsive -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     
     <!-- Enlace a Font Awesome para íconos (el ícono en la barra de navegación) -->
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>

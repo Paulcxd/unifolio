@@ -34,6 +34,6 @@ def create_app(config_object=None):
     @app.context_processor
     def utility_processor():
         from datetime import datetime
-        return dict(moment=lambda: datetime)
+        return dict(current_year=datetime.now().year)
 
     return app
