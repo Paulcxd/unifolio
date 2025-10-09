@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Cuentas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-wallet me-2"></i>Mis Cuentas</h2>
+        <a href="{{ url_for('accounts.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nueva Cuenta
+        </a>
+    </div>
+
+    <!-- Resumen total -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Balance Total</h5>
+                    <h2 class="mb-0">${{ "%.2f"|format(total_balance) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total de Cuentas</h5>
+                    <h2 class="mb-0">{{ accounts|length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de cuentas -->
+    {% if accounts %}
+    <div class="row">
+        {% for account in accounts %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ account.name }}</h5>
+                    <p class="card-text text-muted">{{ account.description or 'Sin descripción' }}</p>
+                    
+                    <hr>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">Balance Inicial:</small>
+                        <div class="fw-bold">${{ "%.2f"|format(account.initial_balance) }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Balance Actual:</small>
+                        <div class="fw-bold text-primary fs-5">${{ "%.2f"|format(account.get_current_balance()) }}</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('accounts.detail', account_id=account.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>Ver Detalles
+                        </a>
+                        <a href="{{ url_for('accounts.edit', account_id=account.id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>Creada: {{ account.created_at.strftime('%d/%m/%Y') }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-2x mb-3"></i>
+        <h5>No tienes cuentas registradas</h5>
+        <p>Crea tu primera cuenta para comenzar a gestionar tus finanzas</p>
+        <a href="{{ url_for('accounts.create') }}" class="btn btn-primary mt-2">
+            <i class="fas fa-plus me-2"></i>Crear Primera Cuenta
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
