@@ -1,6 +1,6 @@
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, current_user
-from werkzeug.urls import url_parse
+from urllib.parse import urlparse
 from app.auth import bp
 from app import db
 from app.models import User
@@ -31,7 +31,7 @@ def login():
         
         # Redirigir a la página que intentaba acceder o al dashboard
         next_page = request.args.get('next')
-        if not next_page or url_parse(next_page).netloc != '':
+        if not next_page or urlparse(next_page).netloc != '':
             next_page = url_for('index')
         return redirect(next_page)
     
