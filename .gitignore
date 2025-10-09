@@ -1,0 +1,31 @@
+Entornos Virtuales
+Ignora el directorio del entorno virtual
+env/
+venv/
+.venv/
+.mypy_cache/
+.pytest_cache/
+
+Archivos de caché de Python
+pycache/
+*.pyc
+*.pyo
+*.pyd
+
+Archivos de configuración y de datos sensibles (API Keys, etc.)
+Usaremos .env para guardar secretos y configuraciones locales
+.env
+
+Directorios de Backtesting y Datos
+Archivos de logs y datos generados localmente
+logs/
+temp/
+data/
+
+Bases de datos locales
+*.sqlite
+*.db
+
+Directorios de Build/Distribución
+dist/
+build/
