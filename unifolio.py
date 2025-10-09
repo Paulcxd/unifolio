@@ -16,14 +16,24 @@ def create_app(config_object=None):
         SQLALCHEMY_TRACK_MODIFICATIONS=False
     )
     
-    # 3. Inicialización de extensiones (DB y Login)
-    from app import db, login
+    # 3. Inicialización de extensiones (DB, Migrate y Login)
+    from app import db, migrate, login
     db.init_app(app)
+    migrate.init_app(app, db)
     login.init_app(app)
 
     # 4. Registro de Blueprints (Módulos)
     from app.auth import bp as auth_bp
     app.register_blueprint(auth_bp, url_prefix='/auth')
+    
+    from app.accounts import bp as accounts_bp
+    app.register_blueprint(accounts_bp, url_prefix='/accounts')
+    
+    from app.transactions import bp as transactions_bp
+    app.register_blueprint(transactions_bp, url_prefix='/transactions')
+    
+    from app.reports import bp as reports_bp
+    app.register_blueprint(reports_bp, url_prefix='/reports')
 
     # 5. Rutas principales
     @app.route('/')
