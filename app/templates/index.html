@@ -1,26 +1,38 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>{{ title }} - Unifolio</title>
-</head>
-<body>
-    <h1>Unifolio Dashboard</h1>
-    
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul class="flashes">
-        {% for category, message in messages %}
-          <li class="{{ category }}">{{ message }}</li>
-        {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
 
-    <p>Bienvenido al sistema de control de inversiones.</p>
-    <p>
-        <a href="{{ url_for('auth.login') }}">Iniciar Sesión</a> | 
-        <a href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unifolio - {{ title | default('Gestor Financiero') }}</title>
+<!-- Usaremos Tailwind CDN por simplicidad para darle un estilo rápido -->
+<script src="https://www.google.com/search?q=https://cdn.tailwindcss.com"></script>
+<style>
+/* Estilos personalizados para la fuente */
+body {
+font-family: 'Inter', sans-serif;
+}
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg text-center transform transition duration-500 hover:scale-[1.02]">
+    <h1 class="text-4xl font-extrabold text-blue-700 mb-4">
+        ¡Unifolio en Vivo! 🚀
+    </h1>
+    
+    <p class="text-gray-600 mb-6">
+        {{ title | default('Página Principal') }} cargada exitosamente.
+    </p>
+
+    <p class="text-sm text-gray-500 mt-8">
+        Si ves esta página, Gunicorn, Flask, el Patrón de Fábrica y tu base de datos están funcionando.
     </p>
     
+    <div class="mt-4 p-3 bg-blue-100 rounded-lg text-blue-800 font-semibold">
+        Próximo paso: Enlazar las rutas de Autenticación.
+    </div>
+</div>
+
 </body>
 </html>
