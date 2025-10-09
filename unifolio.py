@@ -1,42 +1,44 @@
-# unifolio.py
+# unifolio.py (Actualizado)
 
 import os
 from flask import Flask, render_template
-
-# Usaremos python-dotenv para cargar las variables de entorno desde el archivo .env
 from dotenv import load_dotenv
+from flask_sqlalchemy import SQLAlchemy # <--- NUEVA IMPORTACIÓN
 
-# Cargar variables de entorno (como SECRET_KEY)
 load_dotenv()
 
+# Inicializamos el objeto de base de datos *fuera* de la función
+db = SQLAlchemy() # <--- INICIALIZACIÓN DE LA DB
+
 def create_app(config_object=None):
-    # 1. Creación e inicialización de la aplicación Flask
     app = Flask(__name__)
 
-    # 2. Configuración
-    # Establecer la clave secreta desde la variable de entorno
+    # 1. Configuración
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get('SECRET_KEY') or 'super_secreto_dev'
+        SECRET_KEY=os.environ.get('SECRET_KEY') or 'super_secreto_dev',
+        # Configuración de la DB
+        SQLALCHEMY_DATABASE_URI=os.environ.get('DATABASE_URL'), # <--- NUEVA LÍNEA
+        SQLALCHEMY_TRACK_MODIFICATIONS=False # Recomendado para silencio de warning
     )
     
-    # Podrías cargar más configuraciones aquí (DB_URL, etc.)
+    # 2. Inicialización de extensiones
+    db.init_app(app) # <--- INICIALIZACIÓN DENTRO DEL CONTEXTO DE LA APP
 
     # 3. Registro de Blueprints (Módulos)
-    # Importar y registrar el módulo de autenticación
     from app.auth import bp as auth_bp
     app.register_blueprint(auth_bp, url_prefix='/auth')
 
-    # 4. Rutas principales (Ej. Dashboard)
+    # 4. Rutas principales
     @app.route('/')
     def index():
-        # Por ahora, solo devuelve una página simple
         return render_template('index.html', title='Dashboard')
 
     return app
 
-# Bloque de ejecución principal para desarrollo
 if __name__ == '__main__':
-    # Ejecutamos la función de creación de la aplicación
     app = create_app()
-    # Ejecutamos Flask en modo depuración (no para producción en Pi)
+    # Para la primera vez, puedes crear las tablas aquí:
+    with app.app_context():
+        db.create_all()
+    
     app.run(debug=True)

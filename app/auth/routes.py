@@ -1,24 +1,27 @@
 # app/auth/routes.py
 from flask import render_template, request, url_for, flash, redirect
-from app.auth import bp # Importamos el Blueprint
+from app.auth import bp 
+from unifolio import db # Importar el objeto db
+from app.models import User # Importar el modelo User
 
 # Ruta del formulario de Login (accesible en /auth/login)
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        # 1. Obtener datos del formulario
         username = request.form.get('username')
         password = request.form.get('password')
         
-        # 2. Lógica de verificación (por ahora, una simple comprobación)
-        if username == 'admin' and password == '1234':
-            # En una app real, usarías flask_login aquí
-            flash('¡Inicio de sesión exitoso!', 'success')
-            return redirect(url_for('index')) # Redirigir al dashboard (index)
-        else:
+        # 1. Buscar usuario por nombre
+        user = db.session.execute(db.select(User).filter_by(username=username)).scalar_one_or_none()
+        
+        # 2. Verificar existencia y contraseña
+        if user is None or not user.check_password(password):
             flash('Usuario o contraseña incorrectos.', 'danger')
+        else:
+            # Lógica de inicio de sesión exitoso (usar flask_login luego)
+            flash(f'¡Bienvenido, {user.username}!', 'success')
+            return redirect(url_for('index'))
 
-    # Para el método GET, mostrar el formulario de login
     return render_template('auth/login.html', title='Iniciar Sesión')
 
 # Ruta de Logout (por ahora, solo muestra un mensaje)
