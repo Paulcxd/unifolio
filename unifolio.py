@@ -9,7 +9,8 @@ load_dotenv()
 
 def create_app(config_object=None):
     # 1. Creación e inicialización de la aplicación Flask
-    app = Flask(__name__)
+    # CORRECCIÓN: Indicamos explícitamente la ruta de las plantillas.
+    app = Flask(__name__, template_folder='app/templates')
 
     # 2. Configuración
     app.config.from_mapping(

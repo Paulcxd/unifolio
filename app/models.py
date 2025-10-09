@@ -1,6 +1,7 @@
-from werkzeug.security import generate_password_hash, check_password_hash
-from app import db # <--- ¡Cambiado! Importamos el objeto db desde app/__init__.py
 from datetime import datetime
+from app import db 
+from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import func 
 
 class User(db.Model):
     # Definición del nombre de la tabla
