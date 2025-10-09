@@ -3,13 +3,14 @@ from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import func 
 
+# Mapeo Objeto-Relacional (ORM)
+
 class User(db.Model):
     """Modelo para el usuario de la aplicación. Simplificado para uso personal."""
     __tablename__ = 'users' 
 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True, nullable=False)
-    # email eliminado - No es necesario para una aplicación de usuario único.
     password_hash = db.Column(db.String(128))
     totp_secret = db.Column(db.String(16)) # Para Two-Factor Auth (si se activa)
     role = db.Column(db.String(20), default='user')
