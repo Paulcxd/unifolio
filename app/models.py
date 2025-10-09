@@ -4,17 +4,20 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import func 
 
 class User(db.Model):
-    # Definición del nombre de la tabla
+    """Modelo para el usuario de la aplicación. Simplificado para uso personal."""
     __tablename__ = 'users' 
 
-    # Columnas de la tabla
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True, nullable=False)
-    email = db.Column(db.String(120), index=True, unique=True, nullable=False)
+    # email eliminado - No es necesario para una aplicación de usuario único.
     password_hash = db.Column(db.String(128))
-    totp_secret = db.Column(db.String(16))
+    totp_secret = db.Column(db.String(16)) # Para Two-Factor Auth (si se activa)
     role = db.Column(db.String(20), default='user')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relaciones: Un usuario puede tener múltiples cuentas y múltiples transacciones
+    accounts = db.relationship('Account', backref='owner', lazy='dynamic')
+    transactions = db.relationship('CapitalTransaction', backref='registrant', lazy='dynamic')
 
     # Métodos para manejo seguro de contraseñas
     def set_password(self, password):
@@ -25,3 +28,39 @@ class User(db.Model):
 
     def __repr__(self):
         return f'<User {self.username}>'
+
+
+class Account(db.Model):
+    """Modelo para rastrear diferentes cuentas financieras (e.g., Ahorros, Inversión)."""
+    __tablename__ = 'accounts'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    initial_balance = db.Column(db.Numeric(10, 2), default=0.00)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relación: Una cuenta tiene muchas transacciones
+    capital_transactions = db.relationship('CapitalTransaction', backref='account', lazy='dynamic')
+
+    def __repr__(self):
+        return f'<Account {self.name}>'
+
+
+class CapitalTransaction(db.Model):
+    """Modelo para registrar ingresos y egresos de capital."""
+    __tablename__ = 'capital_transactions'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    account_id = db.Column(db.Integer, db.ForeignKey('accounts.id'), nullable=False)
+    
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    is_income = db.Column(db.Boolean, nullable=False) # True para ingreso, False para egreso
+    description = db.Column(db.String(255))
+    category = db.Column(db.String(50))
+    date = db.Column(db.DateTime, index=True, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<CapitalTransaction {self.amount}>'
