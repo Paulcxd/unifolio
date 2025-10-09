@@ -1,24 +1,26 @@
 from datetime import datetime
 from app import db 
 from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import UserMixin
 from sqlalchemy import func 
 
 # Mapeo Objeto-Relacional (ORM)
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     """Modelo para el usuario de la aplicación. Simplificado para uso personal."""
     __tablename__ = 'users' 
 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True, nullable=False)
-    password_hash = db.Column(db.String(128))
+    email = db.Column(db.String(120), index=True, unique=True, nullable=False)
+    password_hash = db.Column(db.String(256))
     totp_secret = db.Column(db.String(16)) # Para Two-Factor Auth (si se activa)
     role = db.Column(db.String(20), default='user')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Relaciones: Un usuario puede tener múltiples cuentas y múltiples transacciones
-    accounts = db.relationship('Account', backref='owner', lazy='dynamic')
-    transactions = db.relationship('CapitalTransaction', backref='registrant', lazy='dynamic')
+    accounts = db.relationship('Account', backref='owner', lazy='dynamic', cascade='all, delete-orphan')
+    transactions = db.relationship('CapitalTransaction', backref='registrant', lazy='dynamic', cascade='all, delete-orphan')
 
     # Métodos para manejo seguro de contraseñas
     def set_password(self, password):
@@ -43,7 +45,17 @@ class Account(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Relación: Una cuenta tiene muchas transacciones
-    capital_transactions = db.relationship('CapitalTransaction', backref='account', lazy='dynamic')
+    capital_transactions = db.relationship('CapitalTransaction', backref='account', lazy='dynamic', cascade='all, delete-orphan')
+
+    def get_current_balance(self):
+        """Calcula el balance actual de la cuenta."""
+        total = self.initial_balance
+        for transaction in self.capital_transactions:
+            if transaction.is_income:
+                total += transaction.amount
+            else:
+                total -= transaction.amount
+        return total
 
     def __repr__(self):
         return f'<Account {self.name}>'
@@ -64,4 +76,5 @@ class CapitalTransaction(db.Model):
     date = db.Column(db.DateTime, index=True, default=datetime.utcnow)
 
     def __repr__(self):
-        return f'<CapitalTransaction {self.amount}>'
+        tipo = 'Ingreso' if self.is_income else 'Egreso'
+        return f'<CapitalTransaction {tipo}: {self.amount}>'

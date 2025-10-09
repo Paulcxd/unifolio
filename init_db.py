@@ -1,31 +1,35 @@
-import os
-import sys
+#!/usr/bin/env python3
+"""
+Script para inicializar la base de datos de Unifolio.
+Crea todas las tablas definidas en los modelos.
+"""
 
-# Agregamos la ruta raíz del proyecto al PATH para que Python encuentre 'unifolio' y 'app'
-# Esto es crucial cuando se ejecuta fuera del entorno de Flask.
-project_root = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, project_root)
-
-# Importamos la función de creación de la aplicación desde unifolio.py
-# y los objetos de la DB
 from unifolio import create_app
 from app import db
+from app.models import User, Account, CapitalTransaction
 
-# Importamos todos los modelos para que SQLAlchemy sepa qué tablas crear.
-# Si no se importan, SQLAlchemy no las detecta.
-from app.models import User, Account, CapitalTransaction 
-
-# 1. Creamos la instancia de la aplicación
-app = create_app()
-
-# 2. Establecemos el contexto de la aplicación.
-# Este bloque garantiza que Flask pueda acceder a la configuración de la DB (SQLALCHEMY_DATABASE_URI).
-with app.app_context():
-    print("Iniciando la creación de tablas en la base de datos...")
+def init_database():
+    """Inicializa la base de datos creando todas las tablas."""
+    app = create_app()
     
-    # 3. Crea todas las tablas. SQLAlchemy ignora las que ya existen (idempotente).
-    db.create_all() 
-    
-    print("Tablas 'users', 'accounts' y 'capital_transactions' creadas exitosamente.")
+    with app.app_context():
+        print("🔧 Creando tablas en la base de datos...")
+        
+        # Crear todas las tablas
+        db.create_all()
+        
+        print("✅ ¡Tablas creadas exitosamente!")
+        print("\nTablas disponibles:")
+        print("  - users")
+        print("  - accounts")
+        print("  - capital_transactions")
+        
+        # Verificar si ya existe algún usuario
+        user_count = User.query.count()
+        if user_count == 0:
+            print("\n💡 Tip: Puedes crear tu primer usuario accediendo a /auth/register")
+        else:
+            print(f"\n✓ La base de datos ya contiene {user_count} usuario(s)")
 
-# NOTA: Este script finaliza con éxito (exit code 0), permitiendo que Gunicorn se inicie.
+if __name__ == '__main__':
+    init_database()

@@ -1,15 +1,11 @@
 import os
 from flask import Flask, render_template
 from dotenv import load_dotenv
-# flask_sqlalchemy ya no se importa aquí
 
 load_dotenv()
 
-# Ya no se inicializa 'db' aquí. 'db' se importará desde app/__init__.py
-
 def create_app(config_object=None):
     # 1. Creación e inicialización de la aplicación Flask
-    # CORRECCIÓN: Indicamos explícitamente la ruta de las plantillas.
     app = Flask(__name__, template_folder='app/templates')
 
     # 2. Configuración
@@ -20,10 +16,10 @@ def create_app(config_object=None):
         SQLALCHEMY_TRACK_MODIFICATIONS=False
     )
     
-    # 3. Inicialización de extensiones (DB)
-    # Importamos db después de inicializar la app para evitar la circularidad
-    from app import db # Importa el objeto db
-    db.init_app(app) 
+    # 3. Inicialización de extensiones (DB y Login)
+    from app import db, login
+    db.init_app(app)
+    login.init_app(app)
 
     # 4. Registro de Blueprints (Módulos)
     from app.auth import bp as auth_bp
@@ -33,5 +29,11 @@ def create_app(config_object=None):
     @app.route('/')
     def index():
         return render_template('index.html', title='Dashboard')
+
+    # 6. Context processor para hacer disponible datetime en las plantillas
+    @app.context_processor
+    def utility_processor():
+        from datetime import datetime
+        return dict(moment=lambda: datetime)
 
     return app

@@ -1,38 +1,122 @@
-<!DOCTYPE html>
+{% extends 'base.html' %}
 
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Unifolio - {{ title | default('Gestor Financiero') }}</title>
-<!-- Usaremos Tailwind CDN por simplicidad para darle un estilo rápido -->
-<script src="https://www.google.com/search?q=https://cdn.tailwindcss.com"></script>
-<style>
-/* Estilos personalizados para la fuente */
-body {
-font-family: 'Inter', sans-serif;
-}
-</style>
-</head>
-<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+{% block title %}Dashboard{% endblock %}
 
-<div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg text-center transform transition duration-500 hover:scale-[1.02]">
-    <h1 class="text-4xl font-extrabold text-blue-700 mb-4">
-        ¡Unifolio en Vivo! 🚀
-    </h1>
-    
-    <p class="text-gray-600 mb-6">
-        {{ title | default('Página Principal') }} cargada exitosamente.
-    </p>
-
-    <p class="text-sm text-gray-500 mt-8">
-        Si ves esta página, Gunicorn, Flask, el Patrón de Fábrica y tu base de datos están funcionando.
-    </p>
-    
-    <div class="mt-4 p-3 bg-blue-100 rounded-lg text-blue-800 font-semibold">
-        Próximo paso: Enlazar las rutas de Autenticación.
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            {% if current_user.is_authenticated %}
+                <!-- Dashboard para usuarios autenticados -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 text-primary">
+                        <i class="fas fa-chart-line me-3"></i>Bienvenido, {{ current_user.username }}
+                    </h1>
+                    <p class="lead text-muted">Panel de Control Financiero</p>
+                </div>
+                
+                <div class="row g-4">
+                    <!-- Card: Cuentas -->
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100 border-primary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-wallet fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">Mis Cuentas</h5>
+                                <p class="card-text text-muted">Gestiona tus cuentas financieras</p>
+                                <a href="#" class="btn btn-primary">Ver Cuentas</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card: Transacciones -->
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100 border-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exchange-alt fa-3x text-success mb-3"></i>
+                                <h5 class="card-title">Transacciones</h5>
+                                <p class="card-text text-muted">Registra ingresos y egresos</p>
+                                <a href="#" class="btn btn-success">Nueva Transacción</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card: Reportes -->
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100 border-info">
+                            <div class="card-body text-center">
+                                <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                                <h5 class="card-title">Reportes</h5>
+                                <p class="card-text text-muted">Analiza tus finanzas</p>
+                                <a href="#" class="btn btn-info text-white">Ver Reportes</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Información Rápida -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="card shadow">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información de la Cuenta</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Usuario:</strong> {{ current_user.username }}</p>
+                                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                                <p><strong>Miembro desde:</strong> {{ current_user.created_at.strftime('%d/%m/%Y') }}</p>
+                                <p class="mb-0"><strong>Rol:</strong> <span class="badge bg-secondary">{{ current_user.role }}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Página de bienvenida para usuarios no autenticados -->
+                <div class="text-center">
+                    <div class="bg-white p-5 rounded-3 shadow-lg">
+                        <h1 class="display-3 fw-bold text-primary mb-4">
+                            <i class="fas fa-chart-line me-3"></i>Unifolio
+                        </h1>
+                        
+                        <p class="lead text-muted mb-4">
+                            Tu gestor financiero personal. Controla tus ingresos, egresos y cuentas en un solo lugar.
+                        </p>
+                        
+                        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center mt-5">
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-user-plus me-2"></i>Crear Cuenta
+                            </a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg px-5">
+                                <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                            </a>
+                        </div>
+                        
+                        <div class="row mt-5 text-start">
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+                                    <h5>Simple y Efectivo</h5>
+                                    <p class="text-muted">Interfaz intuitiva para gestionar tus finanzas</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <i class="fas fa-lock text-primary fa-2x mb-2"></i>
+                                    <h5>Seguro</h5>
+                                    <p class="text-muted">Tus datos protegidos con las mejores prácticas</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3">
+                                    <i class="fas fa-mobile-alt text-info fa-2x mb-2"></i>
+                                    <h5>Responsive</h5>
+                                    <p class="text-muted">Accede desde cualquier dispositivo</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
     </div>
 </div>
-
-</body>
-</html>
+{% endblock %}
